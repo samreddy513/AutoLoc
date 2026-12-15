@@ -1,3 +1,4 @@
+
 package fr.ece.autoloc.domain;
 
 import jakarta.persistence.*;
@@ -7,6 +8,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "vehicule")
@@ -39,4 +44,24 @@ public class Vehicule {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
+
+    @OneToMany(mappedBy = "vehicule")
+    private List<Reservation> reservations = new ArrayList<>();
+   
+    @OneToMany(
+        mappedBy = "vehicule",
+        cascade = CascadeType.PERSIST,
+        fetch = FetchType.LAZY
+)
+private List<Maintenance> maintenances = new ArrayList<>();
+     @ManyToOne(fetch = FetchType.LAZY)
+     @JoinColumn(name = "id_agence")
+     private Agence agence;
+    @ManyToMany(fetch = FetchType.LAZY)
+@JoinTable(
+        name = "vehicle_equipment",
+        joinColumns = @JoinColumn(name = "id_vehicule"),
+        inverseJoinColumns = @JoinColumn(name = "id_equipement")
+)
+private Set<Equipement> equipements = new HashSet<>();
 }
